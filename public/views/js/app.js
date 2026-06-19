@@ -17,6 +17,14 @@ const languageSelect = document.getElementById('languageSelect');
 const themeToggle = document.getElementById('themeToggle');
 const title = document.getElementById('title');
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(error => {
+      console.warn('Service worker kon niet worden geregistreerd:', error);
+    });
+  });
+}
+
 /* inputs */
 const date = document.getElementById('date');
 const mood = document.getElementById('mood');
