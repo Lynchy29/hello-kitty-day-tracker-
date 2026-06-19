@@ -1,55 +1,661 @@
+/* =========================================================
+   1. BASIS EN KLEUREN
+   De CSS start mobile-first; onderaan volgen desktopregels.
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+  --pink-50: #fff4f9;
+  --pink-100: #ffe0ef;
+  --pink-200: #ffc2df;
+  --pink-400: #ff7fbc;
+  --pink-500: #ff5ca8;
+  --pink-600: #e8418f;
+  --ink: #442536;
+  --muted: #785d6b;
+  --surface: #ffffff;
+  --border: #f4bfd8;
+  --danger: #b4234f;
+  --shadow: 0 14px 35px rgba(151, 50, 99, 0.12);
+  --radius: 24px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial, sans-serif;
-  background-color: #ffe6f0;
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
-  padding: 0;
+  font-family: Inter, ui-rounded, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top right, rgba(255, 127, 188, 0.22), transparent 28rem),
+    var(--pink-50);
 }
 
-header {
-  background-color: #ff99cc;
-  color: white;
-  text-align: center;
-  padding: 1rem;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-main {
-  padding: 1rem;
-}
-
-h2 {
-  color: #cc0066;
-}
-
-.buttons {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-button {
-  background-color: #ff66b2;
-  border: none;
-  padding: 0.7rem;
-  color: white;
-  border-radius: 10px;
+button,
+select {
   cursor: pointer;
 }
 
-button:hover {
-  background-color: #e60073;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(255, 92, 168, 0.35);
+  outline-offset: 3px;
 }
 
-input, textarea {
-  width: 100%;
-  padding: 0.6rem;
-  margin-bottom: 0.6rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+[hidden] {
+  display: none !important;
 }
 
-#overview p {
-  background-color: white;
-  padding: 0.6rem;
-  border-radius: 8px;
+/* =========================================================
+   2. HEADER EN NAVIGATIE
+   De navigatie blijft onderaan zichtbaar op kleine schermen.
+   ========================================================= */
+
+.site-header {
+  padding: 1.25rem 1rem 1rem;
+  color: white;
+  background: linear-gradient(135deg, var(--pink-500), #ff9dcc);
+  border-radius: 0 0 30px 30px;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.brand__icon {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(111, 30, 70, 0.18);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.15rem;
+  font-family: "Segoe Script", "Comic Sans MS", cursive;
+  font-size: clamp(1.55rem, 6vw, 2.45rem);
+  line-height: 1.1;
+}
+
+h2 {
   margin-bottom: 0.5rem;
+  font-size: clamp(1.7rem, 6vw, 2.45rem);
+}
+
+h3 {
+  margin-bottom: 0.35rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1100px;
+  margin: 1rem auto 0;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  /* Vaste donkere tekst blijft leesbaar op de witte pil, ook in dark mode. */
+  color: #442536;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+}
+
+.status-pill::before {
+  width: 0.55rem;
+  height: 0.55rem;
+  content: "";
+  background: #29a765;
+  border-radius: 50%;
+}
+
+.status-pill.is-offline::before {
+  background: #d65a74;
+}
+
+.main-nav {
+  position: fixed;
+  z-index: 20;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  padding: 0.4rem;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(244, 191, 216, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(95, 34, 64, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+.nav-button {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  min-width: 0;
+  padding: 0.6rem 0.2rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 17px;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.nav-button.is-active {
+  color: white;
+  background: linear-gradient(135deg, var(--pink-500), var(--pink-400));
+}
+
+.nav-button span:first-child {
+  font-size: 1.1rem;
+}
+
+/* =========================================================
+   3. ALGEMENE LAYOUT EN HERBRUIKBARE COMPONENTEN
+   Panels, knoppen en formulieren delen steeds dezelfde stijl.
+   ========================================================= */
+
+.page-shell {
+  width: min(100% - 2rem, 1100px);
+  margin: 0 auto;
+  padding: 2rem 0 7rem;
+}
+
+.view {
+  animation: view-in 220ms ease-out;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.section-heading {
+  max-width: 720px;
+  margin-bottom: 1.25rem;
+}
+
+.section-heading .eyebrow,
+.panel .eyebrow {
+  color: var(--pink-600);
+}
+
+.section-heading > p:last-child {
+  color: var(--muted);
+}
+
+.panel {
+  padding: 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel__heading > span {
+  font-size: 1.7rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  color: var(--ink);
+  background: var(--pink-100);
+  border: 1px solid var(--pink-200);
+  border-radius: 15px;
+  font-weight: 800;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(232, 65, 143, 0.16);
+}
+
+.button--primary {
+  width: 100%;
+  color: white;
+  background: linear-gradient(135deg, var(--pink-600), var(--pink-400));
+  border: 0;
+}
+
+.button--small {
+  min-height: 34px;
+  padding: 0.35rem 0.7rem;
+  color: var(--pink-600);
+  background: white;
+  border: 0;
+  font-size: 0.78rem;
+}
+
+.button--danger {
+  color: white;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+/* =========================================================
+   4. DASHBOARD EN GRAFIEK
+   De balkbreedtes worden met JavaScript uit LocalStorage berekend.
+   ========================================================= */
+
+.stats-grid {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.8rem;
+  align-items: center;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.stat-card__icon {
+  grid-row: span 2;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  background: var(--pink-100);
+  border-radius: 15px;
+  font-size: 1.35rem;
+}
+
+.stat-card strong {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.stat-card span:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.category-chart {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.8fr) 2fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.chart-track {
+  height: 12px;
+  overflow: hidden;
+  background: var(--pink-100);
+  border-radius: 999px;
+}
+
+.chart-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink-600), var(--pink-400));
+  border-radius: inherit;
+}
+
+.empty-chart {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+/* =========================================================
+   5. FORMULIEREN EN OVERZICHT
+   Labels blijven zichtbaar en elk invoerveld heeft validatie.
+   ========================================================= */
+
+.health-form,
+.filter-bar {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form-field label {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.72rem 0.8rem;
+  color: var(--ink);
+  background: var(--pink-50);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.result-count {
+  margin: 1rem 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.entries-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.entry-card {
+  position: relative;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--pink-500);
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(151, 50, 99, 0.08);
+}
+
+.entry-card__top,
+.entry-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.entry-card__category {
+  display: inline-flex;
+  padding: 0.28rem 0.6rem;
+  color: var(--pink-600);
+  background: var(--pink-100);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.entry-card time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.entry-card__description {
+  margin: 0.8rem 0;
+  overflow-wrap: anywhere;
+}
+
+.entry-card__value {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.entry-card__delete {
+  padding: 0.45rem 0.65rem;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid #efadc1;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* =========================================================
+   6. INSTELLINGEN, FOOTER EN MELDINGEN
+   ========================================================= */
+
+.settings-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.setting-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.setting-card p,
+.pwa-explanation p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.setting-card--danger {
+  border-color: #efadc1;
+}
+
+.pwa-explanation {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.pwa-explanation__icon {
+  font-size: 2rem;
+}
+
+.site-footer {
+  padding: 0 1rem 6.5rem;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  right: 1rem;
+  bottom: 6.7rem;
+  left: 1rem;
+  padding: 0.85rem 1rem;
+  color: white;
+  text-align: center;
+  background: var(--ink);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+/* =========================================================
+   7. DONKER THEMA
+   Alleen kleurvariabelen en noodzakelijke achtergronden wijzigen.
+   ========================================================= */
+
+body.dark-theme {
+  color-scheme: dark;
+  --pink-50: #24151e;
+  --pink-100: #422235;
+  --pink-200: #6c3652;
+  --ink: #fff0f7;
+  --muted: #dfb9cb;
+  --surface: #31202a;
+  --border: #66354e;
+  --shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+  background: #1e141a;
+}
+
+body.dark-theme .main-nav {
+  background: rgba(49, 32, 42, 0.95);
+}
+
+/* =========================================================
+   8. DESKTOP
+   Vanaf 760px ontstaat meer ruimte en staat de navigatie bovenaan.
+   ========================================================= */
+
+@media (min-width: 760px) {
+  .site-header {
+    padding: 1.5rem 2rem;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .brand {
+    width: min(100%, 850px);
+    margin: 0;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .main-nav {
+    position: static;
+    width: min(100% - 2rem, 680px);
+    margin: 1.2rem auto 0;
+  }
+
+  .nav-button {
+    display: flex;
+    justify-content: center;
+    padding: 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .page-shell {
+    padding: 2.5rem 0 3rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .button--primary {
+    width: auto;
+    justify-self: start;
+  }
+
+  .filter-bar,
+  .settings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .setting-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .site-footer {
+    padding-bottom: 2rem;
+  }
+
+  .toast {
+    right: 2rem;
+    bottom: 2rem;
+    left: auto;
+    max-width: 380px;
+  }
+}
+
+/* Minder beweging respecteert de toegankelijkheidsinstelling van de gebruiker. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

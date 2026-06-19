@@ -1,8 +1,0 @@
-{
-  "name": "Hello Kitty Day Tracker",
-  "short_name": "KittyTracker",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#ffe6f0",
-  "theme_color": "#ff99cc"
-}

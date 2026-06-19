@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Een schattige, installeerbare gezondheids-PWA met offline ondersteuning.">
+  <meta name="theme-color" content="#ff5ca8">
+
+  <title>Hello Kitty Health Tracker</title>
+
+  <!-- Deze bestanden maken van de website een installeerbare PWA. -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+
+<body>
+  <!-- De header bevat de herkenbare huisstijl en de PWA-status. -->
+  <header class="site-header">
+    <div class="brand">
+      <img class="brand__icon" src="./assets/icon-192.png" alt="" width="72" height="72">
+      <div>
+        <p class="eyebrow">♡ wellness diary ♡</p>
+        <h1 data-i18n="appName">Hello Kitty Health Tracker</h1>
+        <p class="subtitle" data-i18n="appSubtitle">Houd jouw gezonde momenten op een lieve manier bij.</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="connectionStatus" class="status-pill" role="status" aria-live="polite"></span>
+      <button id="installButton" class="button button--small" type="button" hidden data-i18n="install">
+        Installeer app
+      </button>
+    </div>
+  </header>
+
+  <!-- Elke navigatieknop toont één scherm; dit blijft overzichtelijk op mobiel. -->
+  <nav class="main-nav" aria-label="Hoofdnavigatie">
+    <button class="nav-button is-active" type="button" data-view="dashboard" aria-selected="true">
+      <span aria-hidden="true">🏠</span>
+      <span data-i18n="navDashboard">Dashboard</span>
+    </button>
+    <button class="nav-button" type="button" data-view="add" aria-selected="false">
+      <span aria-hidden="true">➕</span>
+      <span data-i18n="navAdd">Toevoegen</span>
+    </button>
+    <button class="nav-button" type="button" data-view="overview" aria-selected="false">
+      <span aria-hidden="true">📖</span>
+      <span data-i18n="navOverview">Overzicht</span>
+    </button>
+    <button class="nav-button" type="button" data-view="settings" aria-selected="false">
+      <span aria-hidden="true">⚙️</span>
+      <span data-i18n="navSettings">Instellingen</span>
+    </button>
+  </nav>
+
+  <main class="page-shell">
+    <!-- DASHBOARD: toont berekende totalen en een eenvoudige visualisatie. -->
+    <section id="dashboardView" class="view" data-view-panel="dashboard">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="dashboardEyebrow">Jouw gezondheid</p>
+        <h2 data-i18n="dashboardTitle">Dashboard</h2>
+        <p data-i18n="dashboardIntro">Bekijk in één oogopslag hoe actief je jouw gezondheid bijhoudt.</p>
+      </div>
+
+      <div class="stats-grid" aria-label="Gezondheidsstatistieken">
+        <article class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🎀</span>
+          <strong id="totalEntries">0</strong>
+          <span data-i18n="totalEntries">Totaal ingevoerd</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">🗓️</span>
+          <strong id="weekEntries">0</strong>
+          <span data-i18n="thisWeek">Deze week</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__icon" aria-hidden="true">✨</span>
+          <strong id="averageValue">0</strong>
+          <span data-i18n="averageValue">Gemiddelde waarde</span>
+        </article>
+      </div>
+
+      <article class="panel chart-panel">
+        <div class="panel__heading">
+          <div>
+            <p class="eyebrow" data-i18n="calculationLabel">Berekend met JavaScript</p>
+            <h3 data-i18n="categoryDistribution">Verdeling per categorie</h3>
+          </div>
+          <span aria-hidden="true">💗</span>
+        </div>
+        <div id="categoryChart" class="category-chart"></div>
+      </article>
+    </section>
+
+    <!-- TOEVOEGEN: minimaal datum, categorie, omschrijving en waarde. -->
+    <section id="addView" class="view" data-view-panel="add" hidden>
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="formEyebrow">Nieuw gezondheidsmoment</p>
+        <h2 data-i18n="addTitle">Gegevens toevoegen</h2>
+        <p data-i18n="addIntro">Vul alle velden in. De gegevens worden alleen op dit apparaat opgeslagen.</p>
+      </div>
+
+      <form id="healthForm" class="panel health-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="entryDate" data-i18n="date">Datum</label>
+            <input id="entryDate" name="date" type="date" required>
+          </div>
+
+          <div class="form-field">
+            <label for="entryCategory" data-i18n="category">Categorie</label>
+            <select id="entryCategory" name="category" required></select>
+          </div>
+
+          <div class="form-field form-field--wide">
+            <label for="entryDescription" data-i18n="description">Omschrijving</label>
+            <textarea
+              id="entryDescription"
+              name="description"
+              rows="3"
+              maxlength="160"
+              required
+              data-i18n-placeholder="descriptionPlaceholder"
+              placeholder="Bijvoorbeeld: 30 minuten gewandeld"
+            ></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="entryValue" data-i18n="value">Waarde</label>
+            <input id="entryValue" name="value" type="number" min="0" step="0.1" inputmode="decimal" required>
+          </div>
+
+          <div class="form-field">
+            <label for="entryUnit" data-i18n="unit">Eenheid</label>
+            <select id="entryUnit" name="unit" required></select>
+          </div>
+        </div>
+
+        <button class="button button--primary" type="submit">
+          <span aria-hidden="true">♡</span>
+          <span data-i18n="save">Opslaan</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- OVERZICHT: filtert de LocalStorage-data per dag, week of maand. -->
+    <section id="overviewView" class="view" data-view-panel="overview" hidden>
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="overviewEyebrow">Jouw dagboek</p>
+        <h2 data-i18n="overviewTitle">Overzicht</h2>
+        <p data-i18n="overviewIntro">Kies een periode en verwijder eventueel één specifiek item.</p>
+      </div>
+
+      <div class="panel filter-bar">
+        <div class="form-field">
+          <label for="periodFilter" data-i18n="period">Periode</label>
+          <select id="periodFilter">
+            <option value="all" data-i18n="periodAll">Alles</option>
+            <option value="day" data-i18n="periodDay">Dag</option>
+            <option value="week" data-i18n="periodWeek">Week</option>
+            <option value="month" data-i18n="periodMonth">Maand</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="referenceDate" data-i18n="referenceDate">Peildatum</label>
+          <input id="referenceDate" type="date">
+        </div>
+      </div>
+
+      <p id="resultCount" class="result-count" aria-live="polite"></p>
+      <div id="entriesList" class="entries-list"></div>
+    </section>
+
+    <!-- INSTELLINGEN: taal, thema, installatie en volledige reset. -->
+    <section id="settingsView" class="view" data-view-panel="settings" hidden>
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="settingsEyebrow">Maak de app van jou</p>
+        <h2 data-i18n="settingsTitle">Instellingen</h2>
+      </div>
+
+      <div class="settings-grid">
+        <article class="panel setting-card">
+          <div>
+            <h3 data-i18n="language">Taal</h3>
+            <p data-i18n="languageHelp">Alle teksten komen uit een apart JSON-taalbestand.</p>
+          </div>
+          <select id="languageSelect" aria-label="Taal">
+            <option value="nl">Nederlands</option>
+            <option value="en">English</option>
+          </select>
+        </article>
+
+        <article class="panel setting-card">
+          <div>
+            <h3 data-i18n="theme">Thema</h3>
+            <p data-i18n="themeHelp">Wissel tussen het lichte en donkere roze thema.</p>
+          </div>
+          <button id="themeButton" class="button" type="button" data-i18n="themeToggle">Dark / light</button>
+        </article>
+
+        <article class="panel setting-card setting-card--danger">
+          <div>
+            <h3 data-i18n="clearTitle">Alle gegevens wissen</h3>
+            <p data-i18n="clearHelp">Hiermee verwijder je alle gezondheidsmomenten uit LocalStorage.</p>
+          </div>
+          <button id="clearButton" class="button button--danger" type="button" data-i18n="clearAll">
+            Alles resetten
+          </button>
+        </article>
+
+        <article class="panel pwa-explanation">
+          <span class="pwa-explanation__icon" aria-hidden="true">📱</span>
+          <div>
+            <h3 data-i18n="pwaTitle">Dit is een Progressive Web App</h3>
+            <p data-i18n="pwaDescription">
+              De app is installeerbaar en de basis blijft door de service worker ook offline werken.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footerText">Gemaakt met HTML, CSS, JavaScript, LocalStorage en heel veel roze.</p>
+  </footer>
+
+  <!-- Korte meldingen worden hier toegankelijk aan de gebruiker getoond. -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

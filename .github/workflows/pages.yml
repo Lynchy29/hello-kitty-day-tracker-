@@ -1,0 +1,50 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository ophalen
+        uses: actions/checkout@v6
+
+      - name: GitHub Pages configureren
+        uses: actions/configure-pages@v6
+
+      # Alleen de echte PWA-bestanden gaan naar de publieke website.
+      - name: Statische website bundelen
+        shell: bash
+        run: |
+          mkdir -p _site/assets _site/languages
+          cp index.html style.css app.js manifest.json service-worker.js _site/
+          cp assets/icon-192.png assets/icon-512.png _site/assets/
+          cp languages/nl.json languages/en.json _site/languages/
+          touch _site/.nojekyll
+
+      - name: Website uploaden
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          include-hidden-files: true
+
+      - name: Website publiceren
+        id: deployment
+        uses: actions/deploy-pages@v5
